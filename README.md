@@ -2,14 +2,14 @@
 
 Нативная страница LuCI для двухпозиционного тумблера Cudy TR3000 / TR3000 256 MB v1. Два положения могут управлять **Forkop** или **Wi-Fi**. Для смены действия больше не нужно редактировать скрипты по SSH.
 
-Версия 1.1.0-r1. Целевая система — OpenWrt 25.12.x с пакетным менеджером apk. Пакет не содержит архитектурно-зависимого кода. На реальном роутере ещё требуется подтвердить работу переключателя и страницы LuCI; автоматические тесты эмулируют вызов служб и смену положения при отключённом питании; формат GPIO и порядок S99 Forkop сверены на Cudy TR3000 256 MB v1.
+Версия 1.1.1-r1. Целевая система — OpenWrt 25.12.x с пакетным менеджером apk. Пакет не содержит архитектурно-зависимого кода. Проверены установка, обновление и удаление в настоящей файловой системе OpenWrt 25.12.6 (apk 3.0.5), 17 тестовых сценариев и вызовы штатных rc.common/hotplug-call с эмуляцией GPIO и Forkop. Формат GPIO и порядок S99 Forkop сверены на физическом Cudy TR3000 256 MB v1. Фактическое переключение на роутере и открытие страницы LuCI ещё не проверены.
 
 ## Установка
 
 На роутере, к которому есть физический доступ, выполните по SSH:
 
 ```sh
-wget -O /tmp/luci-app-switchcontrol.apk https://raw.githubusercontent.com/vladkor762/OpenWrt-Cudy-tr3000-switch-LuCi/main/dist/luci-app-switchcontrol-1.1.0-r1.apk && echo 'ae934a00ef2364346b5a7eb4d95a4e48a976b71b22a8fc3a6abbf2cce6e1994b  /tmp/luci-app-switchcontrol.apk' | sha256sum -c - && apk add --allow-untrusted /tmp/luci-app-switchcontrol.apk && rm -f /tmp/luci-app-switchcontrol.apk
+wget -O /tmp/luci-app-switchcontrol.apk https://raw.githubusercontent.com/vladkor762/OpenWrt-Cudy-tr3000-switch-LuCi/main/dist/luci-app-switchcontrol-1.1.1-r1.apk && echo '1bbe28de7fb701a99e69f70f753f37f405f322e3b47c90d167bcd3e40c39b958  /tmp/luci-app-switchcontrol.apk' | sha256sum -c - && apk add --allow-untrusted /tmp/luci-app-switchcontrol.apk && rm -f /tmp/luci-app-switchcontrol.apk
 ```
 
 Пакет сторонний, без подписи официального репозитория OpenWrt; флаг --allow-untrusted только для этого проверяемого файла. При необходимости предварительно выполните `apk update`.
@@ -45,7 +45,7 @@ apk del luci-app-switchcontrol
 - Обработчик реагирует только на этот переключатель, не на Reset/WPS.
 - LuCI использует стандартные form/UCI и ограниченный ACL на собственную конфигурацию и файл статуса. Ввод произвольных shell-команд не предусмотрен.
 - Фонового демона нет, опрос статуса происходит только при открытой странице LuCI.
-- Действия запускаются штатными командами служб. При переполнении очереди обработчик сверяет актуальное положение и сериализует вызовы через flock. На TR3000 сигнал mode читается из debugfs без экспорта или записи GPIO. В журнале OpenWrt события помечены switchcontrol.
+- Действия запускаются штатными командами служб. При переполнении очереди обработчик сверяет актуальное положение и сериализует вызовы через штатный BusyBox flock; дополнительный пакет flock не требуется. На TR3000 сигнал mode читается из debugfs без экспорта или записи GPIO. В журнале OpenWrt события помечены switchcontrol.
 
 ## Проверки и сборка
 

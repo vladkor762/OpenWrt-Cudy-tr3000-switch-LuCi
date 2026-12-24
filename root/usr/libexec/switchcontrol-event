@@ -30,7 +30,7 @@ read_position() {
 # Serialize switch events and boot reconciliation. The lock is automatically
 # released on exit, even if a command crashes.
 exec 9>/tmp/switchcontrol.lock
-flock -x 9 || exit 0
+flock -x 9 || { state lock_error none; exit 0; }
 physical="$(read_position)" || physical=
 case "$physical" in pressed|released) position="$physical" ;; esac
 
