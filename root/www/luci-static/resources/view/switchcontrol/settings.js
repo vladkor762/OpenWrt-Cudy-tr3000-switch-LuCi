@@ -7,10 +7,12 @@
 function statusText(data) {
 	if (!data) return 'Пока нет событий. Переведите тумблер в другое положение.';
 	var p = data.trim().split('\n');
-	var position = { pressed: 'Положение 1 (pressed)', released: 'Положение 2 (released)' }[p[0]];
+	var position = { pressed: 'Положение 1 (pressed)', released: 'Положение 2 (released)', unknown: 'Положение неизвестно' }[p[0]];
 	var result = {
 		disabled: 'Привязка выключена',
-		boot: 'Событие при загрузке, действие не применено',
+		boot: 'При загрузке действие Wi-Fi не применяется',
+		boot_enabled: 'Включён автозапуск Forkop (служба запускается штатно)',
+		unreadable: 'Не удалось прочитать положение при загрузке; настройки не менялись',
 		conflict: 'Обнаружен другой обработчик BTN_0',
 		missing: 'Выбранная служба отсутствует',
 		start: 'Команда включения выполнена',
@@ -35,11 +37,11 @@ return view.extend({
 		enabled.rmempty = false;
 		var action = s.option(form.ListValue, 'action', 'Действие');
 		action.value('none', 'Ничего');
-		action.value('forkop', 'Forkop — запуск / остановка');
+		action.value('forkop', 'Forkop — запуск, остановка и автозапуск');
 		action.value('wifi', 'Wi-Fi — включение / выключение');
 		action.default = 'none';
 		action.rmempty = false;
-		action.description = 'Остановка Forkop также отключает его Tailscale. Выключение Wi-Fi разорвёт беспроводные соединения. Автозапуск служб и постоянные параметры Wi-Fi не меняются.';
+		action.description = 'Остановка Forkop также отключает его Tailscale. Выключение Wi-Fi разорвёт беспроводные соединения. Положение Forkop управляет и службой, и автозапуском. При загрузке состояние считывается с тумблера. Постоянные параметры Wi-Fi не меняются.';
 		var invert = s.option(form.Flag, 'invert', 'Инвертировать положения');
 		invert.default = '0';
 		invert.rmempty = false;
@@ -54,7 +56,7 @@ return view.extend({
 		}, 3);
 		return m.render().then(function(node) {
 			return E('div', {}, [node, E('h3', {}, 'Последнее событие'), status,
-				E('p', {}, 'Положение после перезагрузки не применяется автоматически; переведите тумблер после загрузки. Сохранение формы не запускает и не останавливает службы.')]);
+				E('p', {}, 'В режиме Forkop положение применяется и при загрузке роутера. Сохранение формы не меняет состояние немедленно: действие сработает при следующем переключении или загрузке. Wi-Fi управляется только при переключении.')]);
 		});
 	}
 });

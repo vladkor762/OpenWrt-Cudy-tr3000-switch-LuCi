@@ -2,12 +2,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 apk_bin="${APK_BIN:-apk}"
-pkg="$PWD/dist/luci-app-switchcontrol-1.0.0-r1.apk"
+pkg="$PWD/dist/luci-app-switchcontrol-1.1.0-r1.apk"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/empty" "$tmp/root/etc/config"
 "$apk_bin" mkpkg --info 'name:luci-base' --info 'version:1.0-r1' --info 'arch:noarch' --files "$tmp/empty" --output "$tmp/luci-base.apk"
-"$apk_bin" --root "$tmp/root" --initdb --force-non-repository --allow-untrusted --no-scripts add "$tmp/luci-base.apk" "$pkg"
+"$apk_bin" mkpkg --info 'name:flock' --info 'version:1.0-r1' --info 'arch:noarch' --files "$tmp/empty" --output "$tmp/flock.apk"
+"$apk_bin" --root "$tmp/root" --initdb --force-non-repository --allow-untrusted --no-scripts add "$tmp/luci-base.apk" "$tmp/flock.apk" "$pkg"
 test -x "$tmp/root/usr/libexec/switchcontrol-event"
 test -f "$tmp/root/usr/share/luci/menu.d/luci-app-switchcontrol.json"
 test -f "$tmp/root/usr/share/rpcd/acl.d/luci-app-switchcontrol.json"

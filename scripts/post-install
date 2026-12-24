@@ -5,6 +5,9 @@ if [ ! -f "$root/etc/config/switchcontrol" ]; then
 	chmod 600 "$root/etc/config/switchcontrol"
 fi
 if [ -z "$root" ]; then
+	if [ "$(readlink /etc/rc.d/S99switchcontrol)" = "../init.d/switchcontrol" ]; then
+		rm -f /etc/rc.d/S99switchcontrol
+	fi
 	/etc/init.d/switchcontrol enable || exit 1
 	/etc/init.d/switchcontrol start || exit 1
 	rm -f /tmp/luci-indexcache*

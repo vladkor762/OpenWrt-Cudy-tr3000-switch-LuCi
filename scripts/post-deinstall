@@ -2,7 +2,7 @@
 root="${IPKG_INSTROOT:-}"
 rm -f "$root/etc/config/switchcontrol"
 if [ -z "$root" ]; then
-	rm -f /tmp/switchcontrol-state /tmp/switchcontrol.ready /tmp/luci-indexcache*
+	rm -f /tmp/switchcontrol-state /tmp/switchcontrol.ready /tmp/switchcontrol.lock /tmp/luci-indexcache*
 	/etc/init.d/rpcd restart >/dev/null 2>&1 || true
 fi
 exit 0

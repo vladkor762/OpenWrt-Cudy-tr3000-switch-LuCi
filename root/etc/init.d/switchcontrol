@@ -1,9 +1,13 @@
 #!/bin/sh /etc/rc.common
-# No resident daemon: arm the hotplug handler after normal boot.
-START=99
+# The normal Forkop init script is S99. Read the physical switch first.
+START=98
 STOP=01
 start() {
 	touch /tmp/switchcontrol.ready
+}
+boot() {
+	start
+	/usr/libexec/switchcontrol-event boot
 }
 stop() {
 	rm -f /tmp/switchcontrol.ready
