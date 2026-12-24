@@ -1,0 +1,8 @@
+{
+  "admin/system/switchcontrol": {
+    "title": "Тумблер",
+    "order": 85,
+    "action": { "type": "view", "path": "switchcontrol/settings" },
+    "depends": { "acl": ["luci-app-switchcontrol"] }
+  }
+}

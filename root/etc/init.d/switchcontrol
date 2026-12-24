@@ -1,0 +1,10 @@
+#!/bin/sh /etc/rc.common
+# No resident daemon: arm the hotplug handler after normal boot.
+START=99
+STOP=01
+start() {
+	touch /tmp/switchcontrol.ready
+}
+stop() {
+	rm -f /tmp/switchcontrol.ready
+}

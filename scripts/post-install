@@ -1,0 +1,13 @@
+#!/bin/sh
+root="${IPKG_INSTROOT:-}"
+if [ ! -f "$root/etc/config/switchcontrol" ]; then
+	cp "$root/usr/share/switchcontrol/default.uciconfig" "$root/etc/config/switchcontrol" || exit 1
+	chmod 600 "$root/etc/config/switchcontrol"
+fi
+if [ -z "$root" ]; then
+	/etc/init.d/switchcontrol enable || exit 1
+	/etc/init.d/switchcontrol start || exit 1
+	rm -f /tmp/luci-indexcache*
+	/etc/init.d/rpcd restart >/dev/null 2>&1 || true
+fi
+exit 0

@@ -1,0 +1,4 @@
+config switchcontrol 'main'
+	option enabled '0'
+	option action 'none'
+	option invert '0'

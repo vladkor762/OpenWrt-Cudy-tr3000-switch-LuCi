@@ -1,0 +1,5 @@
+#!/bin/sh
+# Only the TR3000 mode slider. Never touch reset/WPS.
+if [ "$BUTTON" = "BTN_0" ] && [ "$TYPE" = "switch" ]; then
+	/usr/libexec/switchcontrol-event "$ACTION"
+fi

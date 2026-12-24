@@ -1,0 +1,11 @@
+{
+  "luci-app-switchcontrol": {
+    "description": "Configure the physical mode switch",
+    "read": {
+      "uci": ["switchcontrol"],
+      "ubus": { "file": ["read"] },
+      "file": { "/tmp/switchcontrol-state": ["read"] }
+    },
+    "write": { "uci": ["switchcontrol"] }
+  }
+}

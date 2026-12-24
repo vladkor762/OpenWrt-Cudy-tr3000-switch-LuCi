@@ -1,0 +1,48 @@
+#!/bin/sh
+# A physical button event is the only trigger. Never run user-provided commands.
+case "$1" in
+	pressed|released) position="$1" ;;
+	*) exit 0 ;;
+esac
+state() {
+	tmp="$(mktemp /tmp/switchcontrol-state.XXXXXX)" || return 1
+	printf '%s\n%s\n%s\n%s\n' "$position" "$1" "$2" "$(date '+%Y-%m-%d %H:%M:%S')" > "$tmp"
+	chmod 644 "$tmp"
+	mv -f "$tmp" /tmp/switchcontrol-state
+	logger -t switchcontrol "$position $1 $2"
+}
+enabled="$(uci -q get switchcontrol.main.enabled)"
+action="$(uci -q get switchcontrol.main.action)"
+invert="$(uci -q get switchcontrol.main.invert)"
+case "$invert" in 0|1) ;; *) invert=0 ;; esac
+if [ "$enabled" != "1" ] || [ "$action" = "none" ]; then
+	state disabled none; exit 0
+fi
+if [ ! -f /tmp/switchcontrol.ready ]; then
+	state boot none; exit 0
+fi
+# Prevent duplicate actions when a separate legacy rc.button handler exists.
+if [ -e /etc/rc.button/BTN_0 ]; then
+	state conflict none; exit 0
+fi
+case "$position:$invert" in pressed:0|released:1) desired=start ;; *) desired=stop ;; esac
+case "$action" in
+	forkop)
+		if [ ! -x /etc/init.d/forkop ]; then state missing forkop; exit 0; fi
+		/etc/init.d/forkop "$desired" >/dev/null 2>&1
+		rc=$?
+		;;
+	wifi)
+		if [ ! -x /sbin/wifi ]; then state missing wifi; exit 0; fi
+		if [ "$desired" = start ]; then /sbin/wifi up >/dev/null 2>&1; else /sbin/wifi down >/dev/null 2>&1; fi
+		rc=$?
+		;;
+	*) state disabled none; exit 0 ;;
+esac
+if [ "$rc" -eq 0 ]; then
+	state "$desired" "$action"
+else
+	state error "$action"
+fi
+# Never let an error in a custom handler affect other hotplug scripts.
+exit 0
